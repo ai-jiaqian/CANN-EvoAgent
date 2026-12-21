@@ -1,0 +1,145 @@
+diff --git a/src/kernel_eval/eval/evaluator.py b/src/kernel_eval/eval/evaluator.py
+index 8dbafe1..478cad9 100644
+--- a/src/kernel_eval/eval/evaluator.py
++++ b/src/kernel_eval/eval/evaluator.py
+@@ -344,14 +344,12 @@ class Evaluator:
+ 
+                 params_for_get_input = {}
+                 for i, input_info in enumerate(op_info.inputs):
+-                    if i < len(input_tensors):
++                    if i < len(input_tensors) and input_tensors[i] is not None:
+                         params_for_get_input[input_info.name] = input_tensors[i]
+-                    else:
+-                        params_for_get_input[input_info.name] = None
+ 
+                 # 添加 attrs
+                 for attr_key, attr_val in case_attrs.items():
+-                    if attr_key not in params_for_get_input:
++                    if attr_key not in params_for_get_input and attr_val is not None:
+                         params_for_get_input[attr_key] = attr_val
+                 if 'skip2_exist' not in params_for_get_input:
+                     params_for_get_input['skip2_exist'] = case_attrs.get('skip2_exist', True)
+@@ -373,12 +371,11 @@ class Evaluator:
+                     if 'Tensor' in annotation:
+                         if tensor_idx < len(input_tensors):
+                             val = input_tensors[tensor_idx]
+-                            params[param_name] = val
+                             tensor_idx += 1
+-                        else:
+-                            params[param_name] = None
++                            if val is not None:
++                                params[param_name] = val
+                     # attrs 参数从 case_attrs 获取
+-                    elif param_name in case_attrs:
++                    elif param_name in case_attrs and case_attrs[param_name] is not None:
+                         params[param_name] = case_attrs[param_name]
+                     elif param.default != Parameter.empty:
+                         params[param_name] = param.default
+@@ -1366,7 +1363,10 @@ class Evaluator:
+             proc = subprocess.Popen(
+                 cmd,
+                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+-                env=env, start_new_session=True,
++                env=env,
++                start_new_session=(
++                    os.environ.get("MEMRL_CANN_EVALUATOR_SHARED_PROCESS_GROUP") != "1"
++                ),
+             )
+             timeout = max(1, getattr(self.config, "timeout_per_operator", 300) - 10)
+             try:
+diff --git a/src/kernel_eval/eval/process_pool.py b/src/kernel_eval/eval/process_pool.py
+index 5c3a7eb..70dcbc5 100644
+--- a/src/kernel_eval/eval/process_pool.py
++++ b/src/kernel_eval/eval/process_pool.py
+@@ -723,7 +723,11 @@ class ProcessPoolCoordinator:
+                 if getattr(self.base_config, "pypto_pro_outer_case_isolation", False):
+                     child_cwd = tempfile.mkdtemp(prefix="pypto_eval_child_")
+ 
+-                popen_kwargs = {"start_new_session": True, "env": env,
++                popen_kwargs = {
++                    "start_new_session": (
++                        os.environ.get("MEMRL_CANN_EVALUATOR_SHARED_PROCESS_GROUP") != "1"
++                    ),
++                    "env": env,
+                                 "stdout": subprocess.PIPE, "stderr": subprocess.PIPE,
+                                 "text": True}
+                 if child_cwd is not None:
+@@ -1078,7 +1082,11 @@ class ProcessPoolCoordinator:
+                 if getattr(self.base_config, "pypto_pro_outer_case_isolation", False):
+                     child_cwd = tempfile.mkdtemp(prefix="pypto_eval_child_")
+ 
+-                popen_kwargs = {"start_new_session": True, "env": env,
++                popen_kwargs = {
++                    "start_new_session": (
++                        os.environ.get("MEMRL_CANN_EVALUATOR_SHARED_PROCESS_GROUP") != "1"
++                    ),
++                    "env": env,
+                                 "stdout": subprocess.PIPE, "stderr": subprocess.PIPE,
+                                 "text": True}
+                 if child_cwd is not None:
+diff --git a/src/kernel_eval/utils/param_builder.py b/src/kernel_eval/utils/param_builder.py
+index 9e7eceb..2a0e68e 100644
+--- a/src/kernel_eval/utils/param_builder.py
++++ b/src/kernel_eval/utils/param_builder.py
+@@ -66,15 +66,15 @@ class ParamBuilder:
+             input_name = input_info.name
+             tensor = input_tensors[i]
+ 
+-            # None 表示 optional 参数省略
+-            if tensor is None:
+-                params[input_name] = None
+-            else:
++            # None means the optional argument is omitted. Do not turn an
++            # omitted value into an explicit keyword: the candidate schema
++            # must declare its own default, matching the BenchSite contract.
++            if tensor is not None:
+                 params[input_name] = tensor
+ 
+         # 添加属性参数
+         for attr_key, attr_val in case_attrs.items():
+-            if attr_key not in params:
++            if attr_key not in params and attr_val is not None:
+                 params[attr_key] = attr_val
+ 
+         return params
+@@ -183,27 +183,29 @@ class ParamBuilder:
+         for position, param_name in sorted(tensor_param_map.items(), key=lambda x: x[0]):
+             if tensor_idx < len(input_tensors):
+                 val = input_tensors[tensor_idx]
++                tensor_idx += 1
++                if val is None:
++                    continue
+                 all_tensor_list_params = tensor_list_params + optional_tensor_list_params
+                 # 如果值是列表且参数期望单个张量，展开列表到后续参数
+                 if isinstance(val, list) and param_name in tensor_params:
+                     # 当前参数取第一个元素
+                     params[param_name] = val[0] if val else None
+-                    tensor_idx += 1
+                     # 将剩余元素作为独立的输入项
+                     if len(val) > 1:
+                         input_tensors = input_tensors[:tensor_idx] + [v for v in val[1:]] + input_tensors[tensor_idx:]
+                 elif param_name in all_tensor_list_params:
+                     params[param_name] = val if isinstance(val, list) else [val]
+-                    tensor_idx += 1
+                 else:
+                     params[param_name] = val
+-                    tensor_idx += 1
+ 
+         # 处理属性参数
+         attrs = getattr(case, 'attrs', None) or {}
+         for name in attr_params:
+             if name in attrs:
+-                params[name] = self._convert_value(attrs[name])
++                value = self._convert_value(attrs[name])
++                if value is not None:
++                    params[name] = value
+             elif sig.parameters[name].default != Parameter.empty:
+                 params[name] = sig.parameters[name].default
+ 
+@@ -305,4 +307,4 @@ class ParamBuilder:
+                 return float(value)
+             except ValueError:
+                 pass
+-        return value
+\ No newline at end of file
++        return value

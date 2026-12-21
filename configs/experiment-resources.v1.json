@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "deployments": {
+    "deepseek_v41_flash_gpu_v1": {
+      "schema_version": 1,
+      "endpoint": "http://127.0.0.1:8000/v1",
+      "model_id": "DeepSeek-V4.1-Flash",
+      "credential_id": "deepseek-v41flash-vllm.key",
+      "tensor_parallel_size": 8,
+      "context_length": 512000,
+      "default_max_tokens": 131072,
+      "reasoning_parser": "deepseek",
+      "tool_call_parser": "deepseek",
+      "health_path": "/health",
+      "models_path": "/v1/models",
+      "request_body_extension": {
+        "chat_template_kwargs": {
+          "reasoning_effort": "high"
+        }
+      }
+    },
+    "deepseek_v4_flash_v1": {
+      "schema_version": 1,
+      "endpoint": "https://api.deepseek.com",
+      "model_id": "deepseek-v4-flash",
+      "credential_id": "deepseek-api.key",
+      "tensor_parallel_size": 1,
+      "context_length": 1048576,
+      "default_max_tokens": 16384,
+      "reasoning_parser": "deepseek",
+      "tool_call_parser": "deepseek",
+      "preflight_mode": "external_authenticated_models",
+      "health_path": null,
+      "models_path": "/models"
+    },
+    "qwen36_tp8_legacy_v1": {
+      "schema_version": 1,
+      "endpoint": "http://127.0.0.1:18036/v1",
+      "model_id": "Qwen3.6-27B",
+      "credential_id": "qwen-vllm.key",
+      "tensor_parallel_size": 8,
+      "context_length": 262144,
+      "default_max_tokens": 16384,
+      "reasoning_parser": "qwen3",
+      "tool_call_parser": "qwen3_coder",
+      "health_path": "/health",
+      "models_path": "/v1/models"
+    },
+    "qwen38_tp4_a_v1": {
+      "schema_version": 1,
+      "endpoint": "http://127.0.0.1:18040/v1",
+      "model_id": "Qwen3.8-27B",
+      "credential_id": "qwen-vllm.key",
+      "tensor_parallel_size": 4,
+      "context_length": 262144,
+      "default_max_tokens": 16384,
+      "reasoning_parser": "qwen3",
+      "tool_call_parser": "qwen3_coder",
+      "health_path": "/health",
+      "models_path": "/v1/models"
+    },
+    "qwen38_tp4_b_v1": {
+      "schema_version": 1,
+      "endpoint": "http://127.0.0.1:18041/v1",
+      "model_id": "Qwen3.8-27B",
+      "credential_id": "qwen-vllm.key",
+      "tensor_parallel_size": 4,
+      "context_length": 262144,
+      "default_max_tokens": 16384,
+      "reasoning_parser": "qwen3",
+      "tool_call_parser": "qwen3_coder",
+      "health_path": "/health",
+      "models_path": "/v1/models"
+    }
+  },
+  "embeddings": {
+    "openai_text_embedding_3_large_v1": {
+      "schema_version": 1,
+      "endpoint": "https://api.openai.com/v1",
+      "model_id": "text-embedding-3-large",
+      "credential_id": "openai-embedding.key",
+      "context_length": 8191,
+      "dimension": 3072,
+      "dtype": "f4",
+      "normalized": true,
+      "encoding_format": "float",
+      "max_batch_size": 32,
+      "request_timeout_seconds": 120.0,
+      "embeddings_path": "/embeddings",
+      "models_path": "/models"
+    }
+  },
+  "budgets": {
+    "full_l1_calibration_v1": {
+      "schema_version": 1,
+      "max_agent_turns": 96,
+      "max_input_tokens": 12000000,
+      "max_output_tokens": 192000,
+      "max_tool_calls": 240,
+      "max_wall_time_seconds": 3600.0
+    },
+    "full_l1_calibration_v2": {
+      "schema_version": 1,
+      "max_agent_turns": 96,
+      "max_input_tokens": 12000000,
+      "max_output_tokens": 192000,
+      "max_tool_calls": 240,
+      "max_wall_time_seconds": 5400.0
+    },
+    "full_l1_calibration_v3": {
+      "schema_version": 1,
+      "max_agent_turns": 48,
+      "max_input_tokens": 12000000,
+      "max_output_tokens": 192000,
+      "max_tool_calls": 240,
+      "max_wall_time_seconds": 5400.0
+    },
+    "cannbot_ops_direct_calibration_v1": {
+      "schema_version": 1,
+      "max_agent_turns": 128,
+      "max_input_tokens": 24000000,
+      "max_output_tokens": 384000,
+      "max_tool_calls": 384,
+      "max_wall_time_seconds": 7200.0
+    },
+    "cannbot_ops_direct_leaderboard_recovery_v1": {
+      "schema_version": 1,
+      "max_agent_turns": 256,
+      "max_input_tokens": 48000000,
+      "max_output_tokens": 768000,
+      "max_tool_calls": 768,
+      "max_wall_time_seconds": 14400.0
+    },
+    "cann_leaderboard_unlimited_v1": {
+      "schema_version": 1,
+      "max_agent_turns": null,
+      "max_input_tokens": null,
+      "max_output_tokens": null,
+      "max_tool_calls": null,
+      "max_wall_time_seconds": null
+    },
+    "cann_leaderboard_agenttime_4h_v1": {
+      "schema_version": 1,
+      "max_agent_turns": null,
+      "max_input_tokens": null,
+      "max_output_tokens": null,
+      "max_tool_calls": null,
+      "max_wall_time_seconds": 14400.0
+    },
+    "cann_leaderboard_agenttime_5h_v1": {
+      "schema_version": 1,
+      "max_agent_turns": null,
+      "max_input_tokens": null,
+      "max_output_tokens": null,
+      "max_tool_calls": null,
+      "max_wall_time_seconds": 18000.0
+    },
+    "cann_leaderboard_agenttime_8h_v1": {
+      "schema_version": 1,
+      "max_agent_turns": null,
+      "max_input_tokens": null,
+      "max_output_tokens": null,
+      "max_tool_calls": null,
+      "max_wall_time_seconds": 28800.0
+    },
+    "full_l1_16k_v1": {
+      "schema_version": 1,
+      "max_agent_turns": 48,
+      "max_input_tokens": 12000000,
+      "max_output_tokens": 192000,
+      "max_tool_calls": 240,
+      "max_wall_time_seconds": 5400.0
+    },
+    "full_l1_32k_v1": {
+      "schema_version": 1,
+      "max_agent_turns": 48,
+      "max_input_tokens": 12000000,
+      "max_output_tokens": 192000,
+      "max_tool_calls": 240,
+      "max_wall_time_seconds": 5400.0
+    },
+    "qwen36_full_l1_max_v1": {
+      "schema_version": 1,
+      "max_agent_turns": 48,
+      "max_input_tokens": 12000000,
+      "max_output_tokens": 3932160,
+      "max_tool_calls": 240,
+      "max_wall_time_seconds": 5400.0
+    },
+    "deepseek_v4_flash_max_v1": {
+      "schema_version": 1,
+      "max_agent_turns": 48,
+      "max_input_tokens": 12000000,
+      "max_output_tokens": 18432000,
+      "max_tool_calls": 240,
+      "max_wall_time_seconds": 5400.0
+    },
+    "runtime_turn_limit_canary_v1": {
+      "schema_version": 1,
+      "max_agent_turns": 2,
+      "max_input_tokens": 1000000,
+      "max_output_tokens": 8192,
+      "max_tool_calls": 16,
+      "max_wall_time_seconds": 900.0
+    }
+  }
+}

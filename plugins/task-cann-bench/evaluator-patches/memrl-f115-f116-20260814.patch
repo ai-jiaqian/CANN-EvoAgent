@@ -1,0 +1,212 @@
+diff --git a/src/kernel_eval/eval/evaluator.py b/src/kernel_eval/eval/evaluator.py
+index 082b769..50004fe 100644
+--- a/src/kernel_eval/eval/evaluator.py
++++ b/src/kernel_eval/eval/evaluator.py
+@@ -58,6 +58,47 @@ from .subprocess_runner import SubprocessRunner
+ from .. import benches as _benches
+ 
+ 
++# F116: 设备级错误熔断。候选 kernel 把设备打挂后（aicore/AICPU/launch 错误），
++# 同一 device context 无法在同进程内恢复，后续用例只会在 wedge 的 context 上
++# 逐个失败（profiler 路径每例 5-19 分钟），直到外层超时才止血。连续
++# DEVICE_ERROR_ABORT_THRESHOLD 个用例命中设备错误关键词即中止剩余用例。
++# 注意：OOM/malloc/timeout 等通用词不纳入（单例 OOM 不 wedge 设备，
++# 后续小 shape 用例仍可能通过），只数明确的设备/运行时故障。
++DEVICE_ERROR_ABORT_THRESHOLD = int(os.environ.get("KERNEL_EVAL_DEVICE_ERROR_ABORT", "3"))
++
++_DEVICE_ERROR_KEYWORDS = (
++    'aicpu exception', 'inner error', 'runtime error',
++    'ez1001', 'ez9999', 'aicore error',
++    'kernel launch failed', 'failed to launch',
++    # F116 实测补充（2026-08-14 故障注入验证）：首个用例 dump 完整 EZ9999
++    # 文本，设备 wedge 后的后续用例只剩简短同步失败形式，必须覆盖：
++    'acl stream synchronize failed', 'npu function error',
++    'vector core exception', 'the error from device',
++)
++
++
++def _case_hit_device_error(result: 'EvalCaseResult') -> bool:
++    """判断单个用例是否命中设备级错误（profiler sink 扫描或异常文本）。"""
++    ai = result.ai_run_result
++    if ai is not None:
++        perf = ai.perf_result
++        if perf is not None:
++            if (perf.metadata or {}).get('npu_device_errors'):
++                return True
++            if perf.error_msg and _contains_device_error(perf.error_msg):
++                return True
++        if ai.error and _contains_device_error(ai.error):
++            return True
++    if result.error_msg and _contains_device_error(result.error_msg):
++        return True
++    return False
++
++
++def _contains_device_error(text: str) -> bool:
++    blob = text.lower()
++    return any(kw in blob for kw in _DEVICE_ERROR_KEYWORDS)
++
++
+ class Evaluator:
+     """综合评测调度器"""
+ 
+@@ -116,6 +157,7 @@ class Evaluator:
+             failure_synthesizer=self.failure_synthesizer,
+             device_id=self.config.device_id,
+             kernel_eval_root=kernel_eval_root,
++            enable_profiler=self.config.enable_profiler,
+         )
+ 
+     def load_ai_operator(self, operator_name: str) -> Callable:
+@@ -318,12 +360,14 @@ class Evaluator:
+             if accuracy_result.is_passed():
+                 if ai_result.perf_result is not None:
+                     perf_result = ai_result.perf_result
+-                elif ai_result.elapsed_us > 0:
++                elif ai_result.elapsed_us > 0 and self.config.enable_profiler:
+                     perf_result = PerfResult(
+                         elapsed_us=ai_result.elapsed_us,
+                         metadata={'case_id': case_id_str}
+                     )
+                 else:
++                    # F115: --no-perf 下不要用 wall-clock 合成 PerfResult——
++                    # 墙钟含同步/主机开销，会把 speedup/性能分拉失真。
+                     perf_result = None
+                 error_msg = None
+             else:
+@@ -393,6 +437,7 @@ class Evaluator:
+         results = []
+         print(f"[INFO] 评测算子 {operator} ({rel_path}), 用例数: {len(cases)}")
+ 
++        consecutive_device_errors = 0
+         for i, case in enumerate(cases, 1):
+             case_id_str = case.get_case_id_str()
+             result = self.evaluate_case(case)
+@@ -421,6 +466,34 @@ class Evaluator:
+                 error_hint = result.error_msg[:50] if result.error_msg else ""
+                 print(f"[{i}/{len(cases)}] {case_id_str}: {status_icon} {error_hint}")
+ 
++            # F116: 连续设备错误熔断——剩余用例直接合成失败，正常出报告。
++            if _case_hit_device_error(result):
++                consecutive_device_errors += 1
++            else:
++                consecutive_device_errors = 0
++            if consecutive_device_errors >= DEVICE_ERROR_ABORT_THRESHOLD and i < len(cases):
++                remaining = cases[i:]
++                print(
++                    f"[ERROR] {operator}: 连续 {consecutive_device_errors} 个用例命中 NPU 设备错误，"
++                    f"设备 context 已不可恢复 — 快速失败，跳过剩余 {len(remaining)} 个用例",
++                    flush=True,
++                )
++                for rest in remaining:
++                    results.append(EvalCaseResult(
++                        case_id=rest.get_case_id_str(),
++                        rel_path=rest.rel_path,
++                        operator=rest.operator,
++                        case_num=rest.case_id,
++                        success=False,
++                        error_msg=(
++                            f"fast-fail: 连续 {consecutive_device_errors} 个用例命中 "
++                            "NPU 设备错误，本用例未执行"
++                        ),
++                        baseline_perf_us=rest.baseline_perf_us,
++                        t_hw_us=rest.t_hw_us,
++                    ))
++                break
++
+         passed = sum(1 for r in results if r.success)
+         failed = sum(1 for r in results if not r.success)
+         speedups = [r.get_speedup() for r in results if r.success and r.get_speedup() > 0]
+diff --git a/src/kernel_eval/eval/perf_eval.py b/src/kernel_eval/eval/perf_eval.py
+index 56e51fc..5c39cf1 100644
+--- a/src/kernel_eval/eval/perf_eval.py
++++ b/src/kernel_eval/eval/perf_eval.py
+@@ -170,7 +170,8 @@ class PerfEvaluator:
+                 torch.max(reduce_input)
+                 torch.npu.synchronize(reduce_input.device)
+ 
+-    def _profile(self, fn: Callable, prof_dir: str, warmup: int, repeat: int):
++    def _profile(self, fn: Callable, prof_dir: str, warmup: int, repeat: int,
++                 result: 'PerfResult' = None):
+         """Execute warmup + repeat calls with NPU profiler.
+ 
+         使用 config.profiler_level（Level1 或 Level2）采集性能数据。
+@@ -302,18 +303,28 @@ class PerfEvaluator:
+                 # 任一含 error/fail/exception/traceback 关键词的行都计入 hits。
+                 _NPU_KNOWN_ERRORS = ('AICPU exception', 'Inner error', 'Runtime error',
+                                      'EZ1001', 'EZ9999', 'aicore error',
+-                                     'kernel launch failed', 'failed to launch')
++                                     'kernel launch failed', 'failed to launch',
++                                     'ACL stream synchronize failed', 'NPU function error',
++                                     'vector core exception', 'The error from device')
+                 _GENERIC_ERROR_RE = re.compile(
+                     r'\b(error|fail(?:ed|ure)?|exception|traceback|malloc|oom|timeout)\b',
+                     re.IGNORECASE,
+                 )
+                 hits = []
++                device_hits = []
+                 for line in captured.splitlines():
+                     if any(kw.lower() in line.lower() for kw in _NPU_KNOWN_ERRORS):
+                         hits.append(line)
++                        device_hits.append(line)
+                     elif _GENERIC_ERROR_RE.search(line):
+                         hits.append(line)
+                 if hits:
++                    # F116: 把设备级错误接到结果上，供上层熔断快速失败。
++                    # 只统计明确的设备/运行时故障（_NPU_KNOWN_ERRORS）；
++                    # OOM/malloc/timeout 等通用命中仅保留日志，不触发熔断。
++                    if result is not None and device_hits:
++                        result.metadata['npu_device_errors'] = len(device_hits)
++                        result.metadata['npu_device_error_first'] = device_hits[0].strip()[:200]
+                     print(f"[WARN] Profiler 期间捕获 NPU 关键错误（{len(hits)} 条），完整日志: {sink_file.name}", flush=True)
+                     for h in hits[:5]:
+                         print(f"    {h.strip()}", flush=True)
+@@ -398,7 +409,7 @@ class PerfEvaluator:
+                     nonlocal last_outputs
+                     last_outputs = func(*args, **kwargs)
+ 
+-            self._profile(_fn, prof_dir, warmup, repeat)
++            self._profile(_fn, prof_dir, warmup, repeat, result)
+ 
+             # Clean up InputPool now (trace already written to disk).
+             if inputs and use_input_pool:
+diff --git a/src/kernel_eval/eval/subprocess_runner.py b/src/kernel_eval/eval/subprocess_runner.py
+index a4beceb..e0d0bd4 100644
+--- a/src/kernel_eval/eval/subprocess_runner.py
++++ b/src/kernel_eval/eval/subprocess_runner.py
+@@ -44,10 +44,12 @@ class SubprocessRunner:
+         failure_synthesizer: FailureSynthesizer,
+         device_id: int = 0,
+         kernel_eval_root: str = None,
++        enable_profiler: bool = True,
+     ):
+         self.failure_synthesizer = failure_synthesizer
+         self.device_id = device_id
+         self.kernel_eval_root = kernel_eval_root or str(get_project_root() / "src")
++        self.enable_profiler = enable_profiler
+ 
+     def run_operator_subprocess(
+         self,
+@@ -86,6 +88,12 @@ class SubprocessRunner:
+                 "--no-subprocess-isolation",
+                 "--skip-install",
+             ]
++            # F115: propagate --no-perf into the per-operator child. Without
++            # this the child rebuilds Config from defaults (enable_profiler
++            # defaults True on NPU) and every case pays a full profiler
++            # session even in correctness mode.
++            if not self.enable_profiler:
++                cmd.append("--no-perf")
+             if case_filter and "case_id" in case_filter:
+                 cmd += ["--case-id", str(case_filter["case_id"])]
+ 
+@@ -220,6 +228,9 @@ class SubprocessRunner:
+                 "--no-subprocess-isolation",
+                 "--skip-install",
+             ]
++            # F115: see run_operator_subprocess — propagate --no-perf.
++            if not self.enable_profiler:
++                cmd.append("--no-perf")
+             if case_filter and "case_id" in case_filter:
+                 cmd += ["--case-id", str(case_filter["case_id"])]
+ 

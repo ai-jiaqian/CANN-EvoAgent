@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "profile_id": "cannbot_ops_direct_a2_v2",
+  "resource_ref": "cannbot-skill://ops-direct-invoke/a2/c46fa548c71183a62e16b96d598fdabe5199d8f7",
+  "target": {
+    "hardware": "Ascend 910B (A2)",
+    "npu_arch": "DAV_2201",
+    "forbidden_families": [
+      "Ascend 950/A5",
+      "DAV_3510",
+      "Kirin",
+      "RegBase",
+      "Blaze",
+      "MC2",
+      "SIMT"
+    ]
+  },
+  "sources": {
+    "cannbot": {
+      "repository": "https://gitcode.com/cann/cannbot-skills.git",
+      "commit": "c46fa548c71183a62e16b96d598fdabe5199d8f7"
+    },
+    "asc_devkit": {
+      "repository": "https://gitcode.com/cann/asc-devkit.git",
+      "commit": "cfc655f3eed49ab5c0a3f16c2c94d4fffeda1ee2"
+    }
+  },
+  "plugin_files": [
+    "plugins-official/ops-direct-invoke/AGENTS.md",
+    "plugins-official/ops-direct-invoke/agents",
+    "plugins-official/ops-direct-invoke/workflows/task-prompts.md",
+    "plugins-official/ops-direct-invoke/workflows/development-guide.md",
+    "plugins-official/ops-direct-invoke/workflows/references",
+    "plugins-official/ops-direct-invoke/workflows/templates/design-template.md",
+    "plugins-official/ops-direct-invoke/workflows/templates/plan-template.md"
+  ],
+  "skills": [
+    "ascendc-env-check",
+    "npu-arch",
+    "ascendc-tiling-design",
+    "ascendc-api-best-practices",
+    "ascendc-docs-search",
+    "ascendc-direct-invoke-template",
+    "torch-ascendc-op-extension",
+    "ops-precision-standard",
+    "ascendc-precision-debug",
+    "ascendc-runtime-debug",
+    "ascendc-crash-debug",
+    "ops-profiling",
+    "ascendc-code-review"
+  ],
+  "asc_devkit_files": [
+    "LICENSE",
+    "README.md",
+    "README_en.md",
+    "docs/zh",
+    "docs/en",
+    "examples",
+    "impl",
+    "include"
+  ],
+  "reference_allowlist": [
+    "references/kirin_add_template",
+    "references/kirin_platform_guide.md",
+    "references/kirin_vector_guide.md",
+    "references/matmul_blaze_guide.md",
+    "references/matmul_blaze_template",
+    "references/simt-api-analysis.md",
+    "references/simt-precision-debug.md",
+    "workflows/scripts/init_operator_project.sh",
+    "workflows/scripts/verify_cmake_config.py",
+    "workflows/templates/environment-template.md",
+    "scripts/gen_data.py",
+    "scripts/golden.py",
+    "scripts/test_torch.py",
+    "scripts/verify_result.py",
+    "../scripts/verify_result.py",
+    "operators",
+    "operators/pr-",
+    "operators/.pr_diff",
+    "operators/.pr_repo",
+    "../../ascendc-kernel-develop-workflow/references/code-review-checklist.md",
+    "references/api-matmul.md",
+    "references/matmul/ascendc-api-matmul-tiling.md",
+    "references/kernel-design/tiling-selection.md",
+    "references/comm-compute/index.md",
+    "docs/zh/api/SIMD-API/高阶API",
+    "docs/zh/api/SIMD-API/高阶API/HCCL通信类",
+    "asc-devkit/docs/api/SIMD-API/基础API/同步控制/核间同步",
+    "asc-devkit/docs/api/SIMD-API/基础API/同步控制/核间同步/CrossCoreSetFlag(ISASI).md",
+    "asc-devkit/docs/api/SIMD-API/基础API/矩阵计算",
+    "include/platform/soc_spec.h",
+    "docs/precision-debug-summary.md",
+    "docs/sinh/precision-debug-summary.md",
+    "scripts/run_pipeline.py",
+    "scripts/self_check.py",
+    "core/subcore",
+    "examples/10_compatibility_cases"
+  ],
+  "excluded_globs": [
+    "**/evals/**",
+    "**/hooks/**",
+    "**/init.sh",
+    "**/golden.py",
+    "**/kirin_platform_guide.md",
+    "**/kirin_vector_guide.md",
+    "**/kirin_add_template/**",
+    "**/matmul_blaze_guide.md",
+    "**/matmul_blaze_template/**",
+    "**/mc2-specific.md",
+    "**/regbase-review-checks.md",
+    "**/simt-api-analysis.md",
+    "**/simt-constraints.md",
+    "**/simt-arch-guide.md",
+    "**/simt-precision-debug.md",
+    "**/SIMT-API/**",
+    "**/*SIMT*",
+    "**/*simt*",
+    "**/*Ascend950*",
+    "**/*ascend950*",
+    "**/*DAV_3510*",
+    "**/*dav3510*"
+  ],
+  "forbidden_path_tokens": [
+    "/evals/",
+    "/hooks/",
+    "/kirin_",
+    "/matmul_blaze_",
+    "/simt",
+    "/golden.py"
+  ],
+  "frontmatter_excluded_skills": [
+    "ascendc-regbase-best-practice",
+    "ascendc-blaze-best-practice",
+    "ascendc-blaze-migration",
+    "ascendc-mc2-best-practice",
+    "gitcode-toolkit",
+    "gitcode-pr-handler",
+    "gitcode-issue-gen",
+    "gitcode-issue-handler"
+  ],
+  "runtime": {
+    "schema_version": 1,
+    "orchestration_mode": "ordered_delegation",
+    "plugin_root": "plugin/plugins-official/ops-direct-invoke",
+    "root_prompt_path": "plugin/plugins-official/ops-direct-invoke/AGENTS.md",
+    "skill_roots": [
+      "skills"
+    ],
+    "main_native_file_access": "read_only",
+    "main_task_tools": [
+      "list_workspace",
+      "submit"
+    ],
+    "roles": [
+      {
+        "schema_version": 1,
+        "name": "architect",
+        "prompt_path": "plugin/plugins-official/ops-direct-invoke/agents/ascendc-kernel-architect.md",
+        "native_file_access": "read_only",
+        "task_tools": [
+          "list_workspace",
+          "grep"
+        ],
+        "repeatable": false
+      },
+      {
+        "schema_version": 1,
+        "name": "design_reviewer",
+        "prompt_path": "plugin/plugins-official/ops-direct-invoke/agents/ascendc-kernel-design-reviewer.md",
+        "native_file_access": "read_only",
+        "task_tools": [
+          "list_workspace",
+          "grep"
+        ],
+        "repeatable": false
+      },
+      {
+        "schema_version": 1,
+        "name": "developer",
+        "prompt_path": "plugin/plugins-official/ops-direct-invoke/agents/ascendc-kernel-developer.md",
+        "native_file_access": "read_write",
+        "task_tools": [
+          "list_workspace",
+          "grep",
+          "append_note",
+          "run_build",
+          "run_correctness",
+          "run_performance"
+        ],
+        "repeatable": true
+      },
+      {
+        "schema_version": 1,
+        "name": "reviewer",
+        "prompt_path": "plugin/plugins-official/ops-direct-invoke/agents/ascendc-kernel-reviewer.md",
+        "native_file_access": "read_only",
+        "task_tools": [
+          "list_workspace",
+          "grep",
+          "run_build",
+          "run_correctness",
+          "run_performance"
+        ],
+        "repeatable": true
+      }
+    ],
+    "required_role_sequence": [
+      "architect",
+      "design_reviewer",
+      "developer",
+      "reviewer"
+    ]
+  }
+}

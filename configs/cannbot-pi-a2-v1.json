@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "profile_id": "cannbot_ops_direct_a2_v1",
+  "resource_ref": "cannbot-skill://ops-direct-invoke/a2/c46fa548c71183a62e16b96d598fdabe5199d8f7",
+  "target": {
+    "hardware": "Ascend 910B (A2)",
+    "npu_arch": "DAV_2201",
+    "forbidden_families": [
+      "Ascend 950/A5",
+      "DAV_3510",
+      "Kirin",
+      "RegBase",
+      "Blaze",
+      "MC2",
+      "SIMT"
+    ]
+  },
+  "sources": {
+    "cannbot": {
+      "repository": "https://gitcode.com/cann/cannbot-skills.git",
+      "commit": "c46fa548c71183a62e16b96d598fdabe5199d8f7"
+    },
+    "asc_devkit": {
+      "repository": "https://gitcode.com/cann/asc-devkit.git",
+      "commit": "cfc655f3eed49ab5c0a3f16c2c94d4fffeda1ee2"
+    }
+  },
+  "plugin_files": [
+    "plugins-official/ops-direct-invoke/AGENTS.md",
+    "plugins-official/ops-direct-invoke/quickstart.md",
+    "plugins-official/ops-direct-invoke/agents",
+    "plugins-official/ops-direct-invoke/workflows"
+  ],
+  "skills": [
+    "ascendc-env-check",
+    "npu-arch",
+    "ascendc-tiling-design",
+    "ascendc-api-best-practices",
+    "ascendc-docs-search",
+    "ascendc-direct-invoke-template",
+    "torch-ascendc-op-extension",
+    "ops-precision-standard",
+    "ascendc-precision-debug",
+    "ascendc-runtime-debug",
+    "ascendc-crash-debug",
+    "ops-profiling",
+    "ascendc-code-review"
+  ],
+  "asc_devkit_files": [
+    "LICENSE",
+    "docs/zh/api"
+  ],
+  "excluded_globs": [
+    "**/evals/**",
+    "**/hooks/**",
+    "**/init.sh",
+    "**/golden.py",
+    "**/kirin_platform_guide.md",
+    "**/kirin_vector_guide.md",
+    "**/kirin_add_template/**",
+    "**/matmul_blaze_guide.md",
+    "**/matmul_blaze_template/**",
+    "**/mc2-specific.md",
+    "**/regbase-review-checks.md",
+    "**/simt-api-analysis.md",
+    "**/simt-constraints.md",
+    "**/simt-arch-guide.md",
+    "**/simt-precision-debug.md",
+    "**/SIMT-API/**",
+    "**/*SIMT*",
+    "**/*simt*",
+    "**/*Ascend950*",
+    "**/*ascend950*",
+    "**/*DAV_3510*",
+    "**/*dav3510*"
+  ],
+  "forbidden_path_tokens": [
+    "/evals/",
+    "/hooks/",
+    "/kirin_",
+    "/matmul_blaze_",
+    "/simt",
+    "/golden.py"
+  ],
+  "frontmatter_excluded_skills": [
+    "ascendc-regbase-best-practice",
+    "ascendc-blaze-best-practice",
+    "ascendc-blaze-migration",
+    "ascendc-mc2-best-practice",
+    "gitcode-toolkit",
+    "gitcode-pr-handler",
+    "gitcode-issue-gen",
+    "gitcode-issue-handler"
+  ]
+}

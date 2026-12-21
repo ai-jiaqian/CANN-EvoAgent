@@ -1,0 +1,81 @@
+"""Experiment planning, causal gates and independent-Run execution."""
+
+from memrl.experiment.concurrency import (
+    RunConcurrencyConfig,
+    RunResourceLease,
+    RunResourcePool,
+    RunResourceRequest,
+    RuntimeReplica,
+    RuntimeReplicaLease,
+    RuntimeReplicaPool,
+)
+from memrl.experiment.config import (
+    REQUIRED_BASE_FACTORS,
+    ArmSpec,
+    ConfigDifference,
+    ExperimentPlan,
+    ResolvedArm,
+    ResolvedExperiment,
+    ScheduleMode,
+    config_hash,
+    deep_merge,
+    diff_config,
+    flatten_config,
+    is_allowed_difference,
+    resolve_experiment,
+)
+from memrl.experiment.errors import ConfigGateError, ExperimentError
+from memrl.experiment.resume import prepare_evidence_dir, seal_report
+from memrl.experiment.runner import (
+    ExperimentDeps,
+    ExperimentResult,
+    ExperimentRunner,
+    RunContinuation,
+    RunExecutionSummary,
+    abc_profile_factory,
+)
+from memrl.experiment.scheduler import (
+    RNG_STREAM_NAMES,
+    ScheduledEpisode,
+    build_schedule,
+    derive_seed,
+    stable_id,
+)
+
+__all__ = [
+    "REQUIRED_BASE_FACTORS",
+    "RNG_STREAM_NAMES",
+    "ArmSpec",
+    "ConfigDifference",
+    "ConfigGateError",
+    "ExperimentDeps",
+    "ExperimentError",
+    "ExperimentPlan",
+    "ExperimentResult",
+    "ExperimentRunner",
+    "ResolvedArm",
+    "ResolvedExperiment",
+    "RunConcurrencyConfig",
+    "RunContinuation",
+    "RunExecutionSummary",
+    "RunResourceLease",
+    "RunResourcePool",
+    "RunResourceRequest",
+    "RuntimeReplica",
+    "RuntimeReplicaLease",
+    "RuntimeReplicaPool",
+    "ScheduleMode",
+    "ScheduledEpisode",
+    "abc_profile_factory",
+    "build_schedule",
+    "config_hash",
+    "deep_merge",
+    "derive_seed",
+    "diff_config",
+    "flatten_config",
+    "is_allowed_difference",
+    "prepare_evidence_dir",
+    "resolve_experiment",
+    "seal_report",
+    "stable_id",
+]

@@ -1,0 +1,46 @@
+name: Test CANN-EvoAgent
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PI_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: plugins/runtime-pi-sdk/ts-worker/package-lock.json
+      - name: Install Python dependencies
+        run: python -m pip install -e '.[dev]'
+      - name: Exercise the memory loop on CPU
+        run: python examples/run_memrl_offline.py
+      - name: Build and test the Pi worker
+        working-directory: plugins/runtime-pi-sdk/ts-worker
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm test
+      - name: Test the local provider fixture
+        working-directory: plugins/runtime-pi-sdk/scripts/fake-openai-server
+        run: node --test
+      - name: Test the engine, tasks and worker contract
+        run: |
+          test -f plugins/runtime-pi-sdk/ts-worker/dist/profile.js
+          python -m pytest -ra

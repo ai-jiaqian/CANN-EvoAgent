@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "profile_id": "cannbot_ops_direct_flash_a2_v1",
+  "resource_ref": "cannbot-skill://ops-direct-invoke-flash/a2/c46fa548c71183a62e16b96d598fdabe5199d8f7",
+  "target": {
+    "hardware": "Ascend 910B (A2)",
+    "npu_arch": "DAV_2201",
+    "forbidden_families": [
+      "Ascend 950/A5",
+      "DAV_3510",
+      "Kirin",
+      "RegBase",
+      "Blaze",
+      "MC2",
+      "SIMT"
+    ]
+  },
+  "sources": {
+    "cannbot": {
+      "repository": "https://gitcode.com/cann/cannbot-skills.git",
+      "commit": "c46fa548c71183a62e16b96d598fdabe5199d8f7"
+    },
+    "asc_devkit": {
+      "repository": "https://gitcode.com/cann/asc-devkit.git",
+      "commit": "cfc655f3eed49ab5c0a3f16c2c94d4fffeda1ee2"
+    }
+  },
+  "plugin_files": [
+    "plugins-official/ops-direct-invoke-flash/AGENTS.md",
+    "plugins-official/ops-direct-invoke-flash/README.md",
+    "plugins-official/ops-direct-invoke-flash/agents",
+    "plugins-official/ops-direct-invoke-flash/operators",
+    "plugins-official/ops-direct-invoke-flash/skills/ops-direct-invoke-flash"
+  ],
+  "skills": [],
+  "asc_devkit_files": [],
+  "reference_allowlist": [
+    "docs/index.md",
+    "references/reg-api-guide.md",
+    "references/reg-api-patterns.yaml"
+  ],
+  "excluded_globs": [
+    "**/evals/**",
+    "**/hooks/**",
+    "**/init.sh",
+    "**/golden.py",
+    "**/reg-api-guide.md",
+    "**/reg-api-patterns.yaml",
+    "**/*SIMT*",
+    "**/*simt*",
+    "**/*Ascend950*",
+    "**/*ascend950*",
+    "**/*DAV_3510*",
+    "**/*dav3510*"
+  ],
+  "forbidden_path_tokens": [
+    "/evals/",
+    "/hooks/",
+    "/init.sh",
+    "/reg-api-",
+    "/simt",
+    "/golden.py"
+  ],
+  "frontmatter_excluded_skills": [
+    "ascendc-st-design",
+    "ascendc-whitebox-design",
+    "gitcode-toolkit",
+    "gitcode-pr-handler",
+    "gitcode-issue-gen",
+    "gitcode-issue-handler"
+  ],
+  "runtime": {
+    "orchestration_mode": "primary_with_review",
+    "plugin_root": "plugin/plugins-official/ops-direct-invoke-flash",
+    "root_prompt_path": "plugin/plugins-official/ops-direct-invoke-flash/AGENTS.md",
+    "entry_skill_path": "plugin/plugins-official/ops-direct-invoke-flash/skills/ops-direct-invoke-flash/SKILL.md",
+    "skill_roots": [
+      "plugin/plugins-official/ops-direct-invoke-flash/skills"
+    ],
+    "main_native_file_access": "read_write",
+    "main_task_tools": [
+      "list_workspace",
+      "grep",
+      "append_note",
+      "run_build",
+      "run_correctness",
+      "run_performance",
+      "submit"
+    ],
+    "roles": [
+      {
+        "name": "reviewer",
+        "prompt_path": "plugin/plugins-official/ops-direct-invoke-flash/agents/ops-direct-invoke-flash-reviewer.md",
+        "native_file_access": "read_only",
+        "task_tools": [
+          "list_workspace",
+          "grep",
+          "run_build",
+          "run_correctness",
+          "run_performance"
+        ],
+        "repeatable": true
+      }
+    ],
+    "required_role_sequence": [
+      "reviewer"
+    ]
+  }
+}

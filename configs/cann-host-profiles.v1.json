@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "910b2_formal_v1": {
+      "schema_version": 1,
+      "hardware": "ascend_910b2",
+      "evidence_level": "formal",
+      "namespace_sandbox": true,
+      "evaluator_operator_isolation": "subprocess_per_op",
+      "trusted_operational_root": "/data/evoagent",
+      "workspace_parent": "/data/evoagent/memrl-workspaces",
+      "snapshot_root": "/data/evoagent/memrl-services/cann-bench-04a1e8a-l1-l4-reference-catalog-argmax-bool-v1",
+      "static_knowledge_root": "/data/evoagent/cann-static-knowledge/v1",
+      "cann_set_env_script": "/data/cann_bench/ascend/cann-9.0.0/set_env.sh",
+      "evaluator_python": "/data/evoagent/venvs/cann-bench-dev/bin/python",
+      "evaluator_lane_root": null,
+      "worker_node_binary": null,
+      "tmp_root": "/data/evoagent",
+      "sandbox_build_launcher": "plugins/task-cann-bench/sandbox-build.sh",
+      "evaluator_launcher": "plugins/task-cann-bench/run-evaluator.sh",
+      "extra_ld_library_path": null,
+      "worker_proxy": null
+    },
+    "modelarts_910b3_test_v1": {
+      "schema_version": 1,
+      "hardware": "ascend_910b3",
+      "evidence_level": "test_only",
+      "namespace_sandbox": false,
+      "evaluator_operator_isolation": "subprocess_per_op",
+      "trusted_operational_root": "/home/ma-user/work/evoagent",
+      "workspace_parent": "/home/ma-user/work/evoagent/workspaces",
+      "snapshot_root": "/home/ma-user/work/evoagent/snapshot",
+      "static_knowledge_root": "/home/ma-user/work/evoagent/knowledge/content",
+      "cann_set_env_script": "/home/ma-user/work/cann_bench/ascend/cann-9.0.0-full/cann-9.0.0/set_env.sh",
+      "evaluator_python": "/home/ma-user/work/evoagent/venvs/cann-bench-dev/bin/python",
+      "evaluator_lane_root": "/home/ma-user/work/evoagent/lanes",
+      "worker_node_binary": "/home/ma-user/work/evoagent/node24/bin/node",
+      "tmp_root": "/home/ma-user/work/evoagent/tmp",
+      "sandbox_build_launcher": "plugins/task-cann-bench/modelarts-sandbox-build.sh",
+      "evaluator_launcher": "plugins/task-cann-bench/modelarts-run-evaluator.sh",
+      "extra_ld_library_path": null,
+      "worker_proxy": null
+    }
+  }
+}

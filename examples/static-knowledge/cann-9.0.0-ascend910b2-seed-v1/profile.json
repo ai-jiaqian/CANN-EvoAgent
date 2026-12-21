@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "source_plugin": "filesystem_static_knowledge_source_v1",
+  "content_root": "content",
+  "spec": {
+    "schema_version": 1,
+    "profile_id": "cann-9.0.0-ascend910b2-seed-v1",
+    "source_id": "cann-public-static-seed",
+    "source_version": "1.0.0",
+    "domain": "ascendc",
+    "applicability": [
+      "ascend-910b2",
+      "cann-9.0.0",
+      "npu-arch-2201"
+    ],
+    "provenance": [
+      "cann-9.0.0-installed-toolkit-read-only-audit-2026-07-30",
+      "hiascend-cann-9.0.0-official-documentation-index"
+    ],
+    "license_classification": "original-navigation-and-url-index-only",
+    "content_policy": "cann-bench-public-safe-v1",
+    "mount_name": "knowledge",
+    "expected_snapshot_hash": "ba8b8d56fbda27b6b1375d6ffa0c32541495e72ee09da31a5a647cc3f9727261"
+  }
+}

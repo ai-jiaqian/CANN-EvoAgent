@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://memrl.dev/protocol/agent-runtime-v1.schema.json",
+  "title": "MemRL Agent Runtime NDJSON v1",
+  "oneOf": [
+    { "$ref": "#/$defs/start_episode" },
+    { "$ref": "#/$defs/tool_result" },
+    { "$ref": "#/$defs/cancel" },
+    { "$ref": "#/$defs/runtime_event" },
+    { "$ref": "#/$defs/tool_request" },
+    { "$ref": "#/$defs/end_episode" },
+    { "$ref": "#/$defs/worker_error" }
+  ],
+  "$defs": {
+    "envelope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["protocol_version", "type", "episode_id"],
+      "properties": {
+        "protocol_version": {"const": 1},
+        "type": {"type": "string"},
+        "episode_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "start_episode": {
+      "type":"object", "additionalProperties":false,
+      "required":["protocol_version","type","episode_id","request"],
+      "properties":{"protocol_version":{"const":1},"type":{"const":"start_episode"},"episode_id":{"type":"string","minLength":1},"request":{"type":"object"}}
+    },
+    "tool_result": {
+      "type":"object", "additionalProperties":false,
+      "required":["protocol_version","type","episode_id","call_id","output_text"],
+      "properties":{"protocol_version":{"const":1},"type":{"const":"tool_result"},"episode_id":{"type":"string","minLength":1},"call_id":{"type":"string","minLength":1},"output_text":{"type":"string"}}
+    },
+    "cancel": {
+      "type":"object", "additionalProperties":false,
+      "required":["protocol_version","type","episode_id"],
+      "properties":{"protocol_version":{"const":1},"type":{"const":"cancel"},"episode_id":{"type":"string","minLength":1}}
+    },
+    "runtime_event": {
+      "type":"object", "additionalProperties":false,
+      "required":["protocol_version","type","episode_id","event"],
+      "properties":{"protocol_version":{"const":1},"type":{"const":"runtime_event"},"episode_id":{"type":"string","minLength":1},"event":{"type":"object"}}
+    },
+    "tool_request": {
+      "type":"object", "additionalProperties":false,
+      "required":["protocol_version","type","episode_id","call_id","tool_name","arguments"],
+      "properties":{"protocol_version":{"const":1},"type":{"const":"tool_request"},"episode_id":{"type":"string","minLength":1},"call_id":{"type":"string","minLength":1},"tool_name":{"type":"string","minLength":1},"arguments":{"type":"object"}}
+    },
+    "end_episode": {
+      "type":"object", "additionalProperties":false,
+      "required":["protocol_version","type","episode_id","result"],
+      "properties":{"protocol_version":{"const":1},"type":{"const":"end_episode"},"episode_id":{"type":"string","minLength":1},"result":{"type":"object"}}
+    },
+    "worker_error": {
+      "type":"object", "additionalProperties":false,
+      "required":["protocol_version","type","episode_id","stage","message"],
+      "properties":{"protocol_version":{"const":1},"type":{"const":"worker_error"},"episode_id":{"type":"string","minLength":1},"stage":{"type":"string","minLength":1},"message":{"type":"string","minLength":1}}
+    }
+  }
+}

@@ -1,0 +1,94 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memrl-framework"
+version = "0.1.0"
+description = "MemRL for Ascend C operator generation, repair and optimization"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "jsonschema>=4.20,<5",
+    "pydantic>=2.5,<3",
+]
+
+[project.optional-dependencies]
+qdrant = [
+    # Optional rebuildable vector-index server adapter (never canonical).
+    "qdrant-client>=1.10,<2",
+]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "types-jsonschema>=4.20",
+    # Fake-client adapter tests exercise the real qdrant model types.
+    "qdrant-client>=1.10,<2",
+]
+
+[project.entry-points."memrl.task_suites"]
+# Populated by task plugins (e.g. task-synthetic, task-cann-bench).
+
+[project.entry-points."memrl.agent_runtimes"]
+# Populated by runtime plugins (e.g. runtime-mock, runtime-replay, runtime-pi-sdk).
+
+[project.entry-points."memrl.memory_components"]
+# Populated by memory pipeline components.
+
+[tool.setuptools]
+package-dir = { "" = "python" }
+
+[tool.setuptools.packages.find]
+where = ["python"]
+
+[tool.setuptools.package-data]
+"memrl.runtimes" = [
+    "overlays/ops-direct-invoke-flash/*.md",
+    "overlays/ops-direct-invoke-flash-v2/*.md",
+    "overlays/ops-direct-invoke/*.md",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["python", "tests"]
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011"]
+# The corpus README template is intentionally Chinese prose for the agent.
+"plugins/task-cann-bench/build_cann_okf_corpus.py" = ["RUF001"]
+
+[tool.mypy]
+python_version = "3.10"
+mypy_path = "python"
+packages = ["memrl"]
+strict = true
+plugins = ["pydantic.mypy"]
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+strict_optional = true
+
+# numpy is a transitive dependency of the optional qdrant-client extra;
+# its stubs require newer syntax than the pinned python_version. The core
+# package never imports numpy, so skip following it.
+[[tool.mypy.overrides]]
+module = ["numpy", "numpy.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true
+ignore_missing_imports = true

@@ -1,0 +1,41 @@
+.DS_Store
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+node_modules/
+.env
+.env.*
+!.env.example
+runs/
+artifacts/
+workspaces/
+services/
+corpus-staging/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Pi subagent runtime state
+.pi-subagents/
+
+# Local analysis scratch (generated reports, charts)
+.analysis/
+
+# Local agent tooling state
+.zcode/
+
+# Keep credentials and run evidence out of version control
+*.key
+*.pem
+credentials/
+output/
+tmp/

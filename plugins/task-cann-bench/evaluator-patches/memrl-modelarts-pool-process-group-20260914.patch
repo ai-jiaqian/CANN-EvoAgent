@@ -1,0 +1,8 @@
+--- a/src/kernel_eval/eval/subprocess_runner.py
++++ b/src/kernel_eval/eval/subprocess_runner.py
+@@ -115,1 +115,4 @@
+-            proc = subprocess.Popen(cmd, start_new_session=True, env=env)
++            proc = subprocess.Popen(
++                cmd, start_new_session=os.environ.get("MEMRL_CANN_EVALUATOR_SHARED_PROCESS_GROUP") != "1",
++                env=env,
++            )

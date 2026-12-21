@@ -1,0 +1,14 @@
+{
+  "name": "@memrl/fake-openai-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Deterministic fake OpenAI Chat Completions server (P2 test fixture, standalone, zero dependencies)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test"
+  }
+}

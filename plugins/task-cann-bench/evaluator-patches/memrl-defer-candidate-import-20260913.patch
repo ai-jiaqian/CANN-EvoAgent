@@ -1,0 +1,12 @@
+diff --git a/src/kernel_eval/cli.py b/src/kernel_eval/cli.py
+--- a/src/kernel_eval/cli.py
++++ b/src/kernel_eval/cli.py
+@@ -42,5 +42,3 @@
+-# 尝试导入 cann_bench（用户提交的算子包），触发 torch.ops.cann_bench 注册
+-try:
+-    import cann_bench
+-except ImportError:
+-    pass
++# Candidate loading belongs to PackageManager.scan_interfaces after installation.
++# Importing here can abort on a stale lane package before --source-dir is handled.
++# The installed-package and --skip-install paths also load at interface scanning.
