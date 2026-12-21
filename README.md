@@ -19,6 +19,8 @@ python -m pip install -e .
 python examples/run_memrl_offline.py
 ```
 
+使用 uv 时，在仓库根目录执行 `uv run --locked --python 3.11 python examples/run_memrl_offline.py` 即可创建环境并运行示例。
+
 示例按六个算子描述执行两轮。模型输出、嵌入和任务判定采用固定测试数据。记忆形成、检索、上下文注入、价值更新及 SQLite 事件记录均由实际引擎完成。首轮的前两行结果如下。
 
 ```json
@@ -77,6 +79,8 @@ bash examples/run_cann.sh --run
 | 分组检索、重排序、信用分配 | [召回](python/memrl/memory/recall.py) · [选择](python/memrl/memory/selection.py) · [更新](python/memrl/memory/learner.py) |
 | 跨轮调度、检查点、事件和原始证据 | [实验](python/memrl/experiment/runner.py) · [引擎](python/memrl/engine/runner.py) · [存储](python/memrl/storage) |
 | 模型请求、会话与工具协议 | [Pi Worker](plugins/runtime-pi-sdk) · [协议](protocol/agent-runtime-v1.schema.json) |
+
+完整测试和实机工作区搜索需要 ripgrep（命令名 `rg`）。在 Ubuntu 上执行 `sudo apt-get install ripgrep`，在 macOS 上执行 `brew install ripgrep`。
 
 ```bash
 python -m pip install -e '.[dev]'

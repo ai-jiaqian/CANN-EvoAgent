@@ -17,6 +17,8 @@ python -m pip install -e .
 python examples/run_memrl_offline.py
 ```
 
+With uv, run `uv run --locked --python 3.11 python examples/run_memrl_offline.py` from the repository root to install the locked dependencies and run the same example.
+
 The example uses six operator descriptors and two epochs. Model replies, embeddings and verdicts are deterministic fixtures. The actual engine forms memories, selects and renders them, updates their utilities, and stores events in a temporary SQLite database. No kernels are executed.
 
 The first task creates a memory labeled `exp@0`. The second task retrieves it. A positive result raises its value from 0.5 to 0.55. In the second epoch the fixture returns wrong answers so you can see negative feedback on injected memories. The [regression test](tests/test_memrl_offline.py) reads the rendered context and checks the updates.
@@ -49,7 +51,7 @@ The wrapper selects group-aware Arm C with up to four agent performance probes p
 
 ## Test the checkout
 
-Use Node.js 22.19+ for the worker. Linux runs additional queue and process-isolation tests.
+Use Node.js 22.19+ for the worker. Install ripgrep for the workspace search tests with `sudo apt-get install ripgrep` on Ubuntu or `brew install ripgrep` on macOS. Linux runs additional queue and process-isolation tests.
 
 ```bash
 python -m pip install -e '.[dev]'

@@ -10,7 +10,7 @@ starts with empty memory. For a CPU example without external resources, use
 
 Use a dedicated Linux aarch64 environment with an authorized Ascend device
 pool, CANN 9.0.0, compatible drivers, a working Ascend C build toolchain,
-`npu-smi`, the Torch NPU profiler, Bash 4.4+, GNU coreutils, `flock`, `patch`,
+`npu-smi`, the Torch NPU profiler, Bash 4.4+, GNU coreutils, `flock`, `patch`, ripgrep (`rg`),
 Python 3.10+ and Node.js 22.19+ with npm. Install the benchmark's Python
 dependencies, including matching `torch` and `torch_npu`, in a dedicated
 evaluator virtual environment.
